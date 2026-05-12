@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>健康菜谱</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell" data-view="home">
+      <aside class="sidebar" aria-label="计划设置">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <p class="eyebrow">healthy weekly meal app</p>
+            <h1>健康菜谱</h1>
+          </div>
+        </div>
+
+        <section class="panel">
+          <label class="field-label" for="weekStart">本周开始</label>
+          <input id="weekStart" type="date" />
+
+          <div class="field-grid">
+            <label>
+              <span class="field-label">大采购</span>
+              <select id="mainDay"></select>
+            </label>
+            <label>
+              <span class="field-label">补货</span>
+              <select id="topUpDay"></select>
+            </label>
+          </div>
+
+          <p class="micro-note">默认按两个人计算；晚餐做 4 份，晚餐 2 份，第二天午餐 2 份。</p>
+        </section>
+
+        <section class="panel">
+          <p class="panel-kicker">热量目标</p>
+          <div class="field-grid">
+            <label>
+              <span class="field-label">我的目标 kJ/天</span>
+              <input id="targetMe" type="number" min="4200" max="16700" step="100" />
+            </label>
+            <label>
+              <span class="field-label">伴侣目标 kJ/天</span>
+              <input id="targetPartner" type="number" min="4200" max="16700" step="100" />
+            </label>
+          </div>
+          <label>
+            <span class="field-label">午/晚餐主食 kJ/人/顿</span>
+            <input id="riceEnergy" type="number" min="0" max="1800" step="50" />
+          </label>
+          <p class="micro-note">热量为粗估值，用来辅助排餐，不替代医生或营养师建议。</p>
+        </section>
+
+        <section class="panel pantry-panel">
+          <p class="panel-kicker">默认已有</p>
+          <ul>
+            <li>基础主食</li>
+            <li>盐、黑胡椒、酱油、醋</li>
+            <li>葱、姜、蒜、常用香料</li>
+            <li>少量橄榄油或其他烹调用油</li>
+          </ul>
+        </section>
+
+        <section class="panel sync-panel">
+          <p class="panel-kicker">同步码</p>
+          <p id="syncStatus" class="sync-status">未创建同步码。</p>
+          <label>
+            <span class="field-label">同步码</span>
+            <textarea id="syncCode" rows="5" placeholder="创建同步码后保存；在另一台设备粘贴后导入"></textarea>
+          </label>
+          <div class="sync-actions">
+            <button id="createSyncCode" class="primary-action" type="button">创建同步码</button>
+            <button id="connectSyncCode" type="button">导入同步码</button>
+          </div>
+          <div class="sync-actions">
+            <button id="saveSyncCode" type="button">立即保存</button>
+            <button id="loadSyncCode" type="button">立即刷新</button>
+          </div>
+          <p class="micro-note">这是本地可复制同步码，不依赖外部云端服务。</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">meal decision app</p>
+            <h2>今天吃什么，直接照做</h2>
+          </div>
+          <div class="actions">
+            <button id="generatePlan" class="primary-action" type="button">一键换一周</button>
+          </div>
+        </header>
+
+        <nav class="app-nav" aria-label="主要功能">
+          <button class="app-nav-btn is-active" type="button" data-view="home">今日</button>
+          <button class="app-nav-btn" type="button" data-view="shopping">购物清单</button>
+          <button class="app-nav-btn" type="button" data-view="recipes">菜谱库</button>
+          <button class="app-nav-btn" type="button" data-view="settings">设置/同步</button>
+        </nav>
+
+        <section class="today-section view-section view-home" aria-label="今日食谱">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Today</p>
+              <h3>今日食谱</h3>
+            </div>
+            <p id="todaySummary" class="section-note">菜谱库为空，先添加或导入菜谱。</p>
+          </div>
+          <div id="todayPanel" class="today-panel"></div>
+        </section>
+
+        <section class="status-grid view-section view-home" aria-label="本周概览">
+          <article>
+            <span class="metric-label">菜谱库</span>
+            <strong id="recipeMetric">0 道</strong>
+            <p id="customMetric">当前为空</p>
+          </article>
+          <article>
+            <span class="metric-label">三餐均值</span>
+            <strong id="calorieMetric">0 kJ</strong>
+            <p id="calorieSummary">每人每天粗估</p>
+          </article>
+          <article>
+            <span class="metric-label">购物节奏</span>
+            <strong>2 次</strong>
+            <p id="tripSummary">周日大采购，周三补货</p>
+          </article>
+          <article>
+            <span class="metric-label">清单状态</span>
+            <strong id="checkedMetric">0%</strong>
+            <p id="checkedSummary">还没有购物项</p>
+          </article>
+        </section>
+
+        <section class="plan-section view-section view-home">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Weekly plan</p>
+              <h3>本周计划</h3>
+            </div>
+            <p class="section-note">午餐默认是前一晚带饭；周一午餐按提前备餐处理。</p>
+          </div>
+          <div id="planGrid" class="plan-grid"></div>
+        </section>
+
+        <section class="shopping-section view-section view-shopping">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Shopping split</p>
+              <h3>购物清单</h3>
+            </div>
+            <div class="chip-row" id="tripTabs" aria-label="购物批次"></div>
+          </div>
+          <div id="shoppingLists" class="store-grid"></div>
+        </section>
+
+        <section class="library-section view-section view-recipes">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Recipe database</p>
+              <h3>所有菜谱</h3>
+            </div>
+            <div class="chip-row" id="recipeFilters" aria-label="菜谱筛选"></div>
+          </div>
+          <div class="search-row">
+            <input id="recipeSearch" type="search" placeholder="搜索菜名、标签、食材，例如：鸡胸、高蛋白、燕麦" />
+          </div>
+          <div id="recipeGrid" class="recipe-grid"></div>
+        </section>
+
+        <section class="add-section view-section view-recipes">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Add your own</p>
+              <h3>手动加菜 / JSON 导入</h3>
+            </div>
+            <p class="section-note">粘贴同样字段的 JSON，就能把新菜谱导入菜谱库。</p>
+          </div>
+
+          <div class="add-layout">
+            <form id="recipeForm" class="form-card">
+              <h4>手动加一道菜</h4>
+              <label>
+                <span class="field-label">菜名</span>
+                <input id="recipeName" required placeholder="例如：番茄鸡胸糙米碗" />
+              </label>
+              <div class="checkbox-row">
+                <label><input id="typeBreakfast" type="checkbox" /> 早餐</label>
+                <label><input id="typeMain" type="checkbox" checked /> 中/晚餐</label>
+              </div>
+              <div class="field-grid">
+                <label>
+                  <span class="field-label">每人热量 kJ</span>
+                  <input id="recipeEnergy" type="number" min="100" max="6000" step="20" required />
+                </label>
+                <label>
+                  <span class="field-label">蛋白质 g</span>
+                  <input id="recipeProtein" type="number" min="0" max="120" step="1" />
+                </label>
+              </div>
+              <label>
+                <span class="field-label">标签</span>
+                <input id="recipeTags" placeholder="逗号分隔：高蛋白, 快手, 低脂" />
+              </label>
+              <label>
+                <span class="field-label">采购食材</span>
+                <textarea id="recipeIngredients" rows="5" placeholder="每行：食材 | 数量 | 单位 | 店铺&#10;例：鸡胸肉 | 180 | g | 超市&#10;例：盐 | 1 | 撮 | 已有"></textarea>
+              </label>
+              <label>
+                <span class="field-label">做法步骤</span>
+                <textarea id="recipeSteps" rows="5" placeholder="每行一个步骤"></textarea>
+              </label>
+              <button class="primary-action" type="submit">加入菜谱库</button>
+            </form>
+
+            <div class="form-card">
+              <h4>AI 问答导入</h4>
+              <p class="micro-note">复制提示词给 AI，让它只输出 JSON；再粘贴到下面导入。</p>
+              <button id="copyAiPrompt" type="button">复制 AI 提示词</button>
+              <textarea id="aiImport" rows="12" placeholder='粘贴 JSON，例如：[{"name":"鸡胸蔬菜碗","types":["main"],"energyKj":1900,"protein":42,"tags":["高蛋白"],"ingredients":[{"name":"鸡胸肉","amount":180,"unit":"g","store":"超市"}],"steps":["鸡胸蒸熟","搭配蔬菜装盘"]}]'></textarea>
+              <div class="inline-actions">
+                <button id="importRecipes" class="primary-action" type="button">导入 JSON</button>
+                <button id="exportRecipes" type="button">导出我的菜</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="app-footer">
+          <span>热量和营养数据仅用于日常排餐估算。</span>
+        </footer>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
