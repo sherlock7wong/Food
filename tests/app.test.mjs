@@ -7,18 +7,53 @@ const {
   createInitialState,
   normalizeRecipe,
   importRecipesFromJson,
+  getSeedRecipes,
   generateWeekPlan,
   buildShoppingGroups,
   encodeSyncState,
   decodeSyncState,
 } = require("../app.js");
 
-test("initial state starts with an empty recipe library", () => {
+test("initial state starts with 50 built-in recipes", () => {
   const state = createInitialState("2026-05-11");
+  const hunanRecipes = state.customRecipes.filter((recipe) => recipe.tags.includes("湘菜"));
+  const fatLossRecipes = state.customRecipes.filter((recipe) => recipe.tags.includes("减脂"));
+  const breakfastRecipes = state.customRecipes.filter((recipe) => recipe.types.includes("breakfast"));
+  const mainRecipes = state.customRecipes.filter((recipe) => recipe.types.includes("main"));
 
-  assert.equal(state.customRecipes.length, 0);
+  assert.equal(state.customRecipes.length, 50);
+  assert.equal(hunanRecipes.length, 20);
+  assert.equal(fatLossRecipes.length, 20);
+  assert.equal(breakfastRecipes.length, 10);
+  assert.equal(mainRecipes.length, 40);
+  assert.ok(hunanRecipes.every((recipe) => recipe.types.length === 1 && recipe.types[0] === "main"));
+  assert.ok(fatLossRecipes.every((recipe) => recipe.types.length === 1 && recipe.types[0] === "main"));
   assert.equal(state.plan, null);
   assert.equal(state.currentView, "home");
+});
+
+test("built-in recipes include required recipe fields", () => {
+  const recipes = getSeedRecipes();
+
+  assert.equal(recipes.length, 50);
+  recipes.forEach((recipe) => {
+    assert.ok(recipe.id);
+    assert.ok(recipe.name);
+    assert.equal(recipe.source, "seed");
+    assert.equal(recipe.types.length, 1);
+    assert.ok(["breakfast", "main"].includes(recipe.types[0]));
+    assert.ok(recipe.energyKj > 0);
+    assert.ok(recipe.protein > 0);
+    assert.ok(recipe.tags.length >= 2);
+    assert.ok(recipe.ingredients.length >= 3);
+    assert.ok(recipe.steps.length >= 3);
+    recipe.ingredients.forEach((ingredient) => {
+      assert.ok(ingredient.name);
+      assert.ok(ingredient.amount > 0);
+      assert.ok(ingredient.unit);
+      assert.ok(ingredient.store);
+    });
+  });
 });
 
 test("normalizes imported healthy recipes", () => {
@@ -125,6 +160,6 @@ test("sync code round-trips app state", () => {
   const code = encodeSyncState(state);
   const decoded = decodeSyncState(code);
 
-  assert.equal(decoded.customRecipes[0].name, "鸡胸蔬菜碗");
+  assert.ok(decoded.customRecipes.some((recipe) => recipe.name === "鸡胸蔬菜碗"));
   assert.equal(decoded.weekStart, "2026-05-11");
 });
