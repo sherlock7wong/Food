@@ -1,0 +1,44 @@
+{
+  "name": "healthy-recipe-windows-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "健康菜谱 Windows 桌面应用",
+  "author": "WonG",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/app.test.mjs",
+    "check": "node --check app.js && node --check tests/app.test.mjs",
+    "smoke:desktop": "electron desktop-smoke-test.js",
+    "package:win": "electron-builder --win --x64 --dir",
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.wong.healthyrecipes",
+    "productName": "健康菜谱",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "electron-main.js"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^26.8.1"
+  }
+}

@@ -36,7 +36,7 @@
             </label>
           </div>
 
-          <p class="micro-note">默认按两个人计算；晚餐做 4 份，晚餐 2 份，第二天午餐 2 份。</p>
+          <p class="micro-note">默认按两个人计算；早餐、午餐、晚餐都按独立 2 人份统计。</p>
         </section>
 
         <section class="panel">
@@ -58,14 +58,64 @@
           <p class="micro-note">热量为粗估值，用来辅助排餐，不替代医生或营养师建议。</p>
         </section>
 
+        <section class="panel health-panel">
+          <p class="panel-kicker">健康档案</p>
+          <p id="healthSummary" class="health-summary">未设置健康档案。</p>
+
+          <div>
+            <span class="field-label">健康问题</span>
+            <div id="healthConditions" class="checkbox-row health-options"></div>
+          </div>
+
+          <div>
+            <span class="field-label">饮食目标</span>
+            <div id="healthGoals" class="checkbox-row health-options"></div>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              <span class="field-label">过敏食材</span>
+              <input id="healthAllergies" placeholder="逗号分隔：花生, 虾仁" />
+            </label>
+            <label>
+              <span class="field-label">忌口食材</span>
+              <input id="healthAvoidIngredients" placeholder="逗号分隔：内脏, 海鲜" />
+            </label>
+          </div>
+
+          <label>
+            <span class="field-label">补充说明</span>
+            <textarea id="healthNotes" rows="4" placeholder="例如：尿酸偏高，医生让少吃海鲜和内脏"></textarea>
+          </label>
+
+          <div class="field-grid">
+            <label>
+              <span class="field-label">执行强度</span>
+              <select id="healthStrictness">
+                <option value="notice">仅标注，不影响排餐</option>
+                <option value="light">宽松，优先适合但不强制过滤</option>
+                <option value="normal">标准，排餐避开不建议</option>
+                <option value="careful">谨慎，有低风险菜时不用需注意</option>
+                <option value="strict">严格，优先只用适合菜</option>
+              </select>
+            </label>
+            <button id="applyHealthProfile" class="primary-action" type="button">按健康档案重排</button>
+          </div>
+
+          <p class="micro-note">健康档案只做本地饮食参考，不替代医生或营养师建议；肾病、糖尿病、痛风等情况要以医生给出的限制为准。</p>
+        </section>
+
         <section class="panel pantry-panel">
           <p class="panel-kicker">默认已有</p>
-          <ul>
-            <li>基础主食</li>
-            <li>盐、黑胡椒、酱油、醋</li>
-            <li>葱、姜、蒜、常用香料</li>
-            <li>少量橄榄油或其他烹调用油</li>
-          </ul>
+          <form id="pantryForm" class="pantry-form">
+            <label>
+              <span class="field-label">已有材料</span>
+              <input id="pantryItemName" placeholder="例如：盐、米、蒜末，可用逗号分隔" />
+            </label>
+            <button id="addPantryItem" type="submit">添加</button>
+          </form>
+          <div id="pantryList" class="pantry-list"></div>
+          <p class="micro-note">购物清单遇到这里已有的材料时，会自动跳过。</p>
         </section>
 
         <section class="panel sync-panel">
@@ -145,7 +195,7 @@
               <p class="eyebrow">Weekly plan</p>
               <h3>本周计划</h3>
             </div>
-            <p class="section-note">午餐默认是前一晚带饭；周一午餐按提前备餐处理。</p>
+            <p class="section-note">午餐和晚餐分别独立安排，不按前一晚剩菜处理。</p>
           </div>
           <div id="planGrid" class="plan-grid"></div>
         </section>
@@ -210,8 +260,8 @@
                 <input id="recipeTags" placeholder="逗号分隔：高蛋白, 快手, 低脂" />
               </label>
               <label>
-                <span class="field-label">采购食材</span>
-                <textarea id="recipeIngredients" rows="5" placeholder="每行：食材 | 数量 | 单位 | 店铺&#10;例：鸡胸肉 | 180 | g | 超市&#10;例：盐 | 1 | 撮 | 已有"></textarea>
+                <span class="field-label">食材 / 配料 / 调味</span>
+                <textarea id="recipeIngredients" rows="5" placeholder="每行：食材 | 数量 | 单位 | 店铺&#10;例：鸡胸肉 | 180 | g | 超市&#10;例：蒜末 | 5 | g | 超市&#10;例：盐 | 1 | 撮 | 已有"></textarea>
               </label>
               <label>
                 <span class="field-label">做法步骤</span>
@@ -224,7 +274,7 @@
               <h4>AI 问答导入</h4>
               <p class="micro-note">复制提示词给 AI，让它只输出 JSON；再粘贴到下面导入。</p>
               <button id="copyAiPrompt" type="button">复制 AI 提示词</button>
-              <textarea id="aiImport" rows="12" placeholder='粘贴 JSON，例如：[{"name":"鸡胸蔬菜碗","types":["main"],"energyKj":1900,"protein":42,"tags":["高蛋白"],"ingredients":[{"name":"鸡胸肉","amount":180,"unit":"g","store":"超市"}],"steps":["鸡胸蒸熟","搭配蔬菜装盘"]}]'></textarea>
+              <textarea id="aiImport" rows="12" placeholder='粘贴 JSON，例如：[{"name":"鸡胸蔬菜碗","types":["main"],"energyKj":1900,"protein":42,"tags":["高蛋白"],"ingredients":[{"name":"鸡胸肉","amount":180,"unit":"g","store":"超市"},{"name":"蒜末","amount":5,"unit":"g","store":"超市"},{"name":"生抽","amount":10,"unit":"ml","store":"超市"}],"steps":["鸡胸蒸熟","加配料调味","搭配蔬菜装盘"]}]'></textarea>
               <div class="inline-actions">
                 <button id="importRecipes" class="primary-action" type="button">导入 JSON</button>
                 <button id="exportRecipes" type="button">导出我的菜</button>

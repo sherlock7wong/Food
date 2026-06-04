@@ -1,0 +1,11 @@
+node_modules/
+release/
+dist/
+.npm-cache/
+.electron-cache/
+.electron-builder-cache/
+.electron-smoke-data/
+.desktop-smoke-result.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

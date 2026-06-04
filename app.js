@@ -6,6 +6,105 @@
     ["lunch", "午餐"],
     ["dinner", "晚餐"],
   ];
+  const healthConditionOptions = ["高血压", "控糖", "痛风/尿酸", "肾病", "胃不舒服", "高血脂/脂肪肝", "胃酸反流", "便秘", "贫血", "孕期慎食", "减脂", "增肌"];
+  const healthGoalOptions = ["低盐", "低糖", "低脂", "控油", "高蛋白", "高纤维", "补铁", "少辣", "少刺激", "清淡"];
+  const healthStrictnessValues = ["notice", "light", "normal", "careful", "strict"];
+  const healthStrictnessLabels = {
+    notice: "仅标注，不影响排餐",
+    light: "宽松，优先适合但不强制过滤",
+    normal: "标准，排餐避开不建议",
+    careful: "谨慎，有低风险菜时不用需注意",
+    strict: "严格，优先只用适合菜",
+  };
+  const healthRules = {
+    高血压: {
+      caution: ["剁椒", "泡椒", "腊", "豆豉", "酸豆角", "酸萝卜", "咸", "酱油", "盐", "辣酱", "火腿", "午餐肉"],
+      prefer: ["清淡", "蒸菜", "低盐"],
+      reason: "高血压或低盐需求通常要控制盐、酱料和加工腌制食物。",
+    },
+    控糖: {
+      caution: ["糖", "蜂蜜", "果汁", "甜", "白米饭", "糯米", "米粉", "面包", "面条", "饼", "土豆", "南瓜"],
+      prefer: ["全麦", "燕麦", "糙米", "荞麦", "高蛋白", "蔬菜"],
+      reason: "控糖需要关注精制碳水、含糖食物和单餐碳水量。",
+    },
+    "痛风/尿酸": {
+      avoid: ["内脏", "动物内脏", "啤酒"],
+      caution: ["虾", "虾仁", "海鲜", "贝", "鱼籽", "浓汤", "高汤", "沙丁鱼", "凤尾鱼"],
+      prefer: ["鸡胸", "鸡蛋", "蔬菜", "低脂"],
+      reason: "痛风或尿酸偏高时，海鲜、内脏和浓汤类食物需要谨慎。",
+    },
+    肾病: {
+      caution: ["豆腐", "香干", "豆制品", "奶", "酸奶", "坚果", "花生", "全麦", "燕麦", "香蕉", "土豆", "番茄", "菠菜", "菌菇", "高蛋白", "虾", "鱼", "牛肉", "鸡胸"],
+      prefer: ["清淡"],
+      reason: "肾病饮食和分期、化验指标有关，蛋白质、钾、磷和钠都可能需要个别控制。",
+    },
+    胃不舒服: {
+      caution: ["剁椒", "泡椒", "辣椒", "酸辣", "咖喱", "凉拌", "冰", "醋", "酸豆角", "酸萝卜"],
+      prefer: ["蒸菜", "清淡", "汤菜", "热食"],
+      reason: "胃不舒服时，辛辣、过酸、生冷食物更容易刺激肠胃。",
+    },
+    "高血脂/脂肪肝": {
+      caution: ["五花", "肥肉", "排骨", "动物油", "黄油", "奶油", "油炸", "香肠", "腊", "肥牛", "肥羊"],
+      prefer: ["低脂", "控油", "蒸菜", "清淡", "鱼", "鸡胸", "蔬菜", "燕麦"],
+      maxEnergyKj: 2300,
+      reason: "高血脂或脂肪肝通常要控制油脂、加工肉、肥肉和油炸食物。",
+    },
+    胃酸反流: {
+      caution: ["辣椒", "酸辣", "泡椒", "剁椒", "醋", "咖啡", "薄荷", "油炸", "肥肉", "番茄", "柠檬"],
+      prefer: ["清淡", "蒸菜", "少油", "汤菜", "热食"],
+      reason: "胃酸反流时，辛辣、过酸、咖啡因和高油脂食物更容易诱发不适。",
+    },
+    便秘: {
+      caution: ["油炸", "肥肉", "白米饭", "精制"],
+      prefer: ["高纤维", "蔬菜", "全麦", "燕麦", "糙米", "红薯", "豆"],
+      reason: "便秘时更适合增加膳食纤维和饮水，减少过油和精制主食。",
+    },
+    贫血: {
+      caution: ["茶", "咖啡"],
+      prefer: ["补铁", "牛肉", "瘦肉", "猪肝", "菠菜", "鸡蛋", "豆腐", "高蛋白"],
+      reason: "贫血时要关注铁和蛋白质来源，茶和咖啡可能影响部分铁吸收。",
+    },
+    孕期慎食: {
+      avoid: ["酒", "啤酒", "生食", "生鱼", "生腌"],
+      caution: ["咖啡", "凉拌", "半熟蛋", "海鲜", "内脏", "高汞鱼", "腌制", "泡椒", "剁椒"],
+      prefer: ["熟透", "鸡蛋", "牛奶", "瘦肉", "蔬菜", "清淡"],
+      reason: "孕期要特别注意食材熟透、咖啡因、酒精、生食和高风险食材。",
+    },
+    减脂: {
+      caution: ["排骨", "腊", "香肠", "五花", "肥肉", "油炸"],
+      prefer: ["减脂", "低脂", "低卡", "高蛋白"],
+      maxEnergyKj: 2200,
+      reason: "减脂目标下，油脂较高或单餐热量偏高的菜需要控制频率和份量。",
+    },
+    增肌: {
+      prefer: ["高蛋白", "鸡胸", "牛肉", "鸡蛋", "鱼", "虾"],
+      minProtein: 30,
+      reason: "增肌目标更需要稳定蛋白质来源。",
+    },
+  };
+  const healthGoalRules = {
+    低盐: healthRules.高血压,
+    低糖: healthRules.控糖,
+    低脂: healthRules.减脂,
+    控油: healthRules["高血脂/脂肪肝"],
+    高蛋白: healthRules.增肌,
+    高纤维: healthRules.便秘,
+    补铁: healthRules.贫血,
+    少辣: healthRules.胃不舒服,
+    少刺激: healthRules.胃酸反流,
+    清淡: healthRules.胃不舒服,
+  };
+  const replacementRules = [
+    { terms: ["腊", "香肠", "火腿", "午餐肉", "五花", "肥肉", "肥牛", "肥羊"], suggestion: "把加工肉或肥肉换成鸡胸肉、瘦肉、鱼肉或鸡蛋。" },
+    { terms: ["油炸", "动物油", "黄油", "奶油"], suggestion: "把油炸或高油做法改成蒸、煮、炖或少油快炒。" },
+    { terms: ["白米饭", "糯米", "米粉", "面包", "面条", "饼"], suggestion: "主食减量，优先换成燕麦、糙米、全麦或荞麦。" },
+    { terms: ["剁椒", "泡椒", "辣椒", "酸辣", "咖喱", "辣酱"], suggestion: "把重辣改成不辣或微辣，用葱姜蒜、香菇、番茄少量提味。" },
+    { terms: ["酱油", "盐", "咸", "豆豉", "酸豆角", "酸萝卜", "腌制"], suggestion: "减少盐和酱料，用新鲜香草、葱姜蒜或柠檬少量提味。" },
+    { terms: ["糖", "蜂蜜", "果汁", "甜"], suggestion: "去掉额外糖，甜味优先来自少量完整水果。" },
+    { terms: ["虾", "虾仁", "海鲜", "贝", "内脏", "浓汤", "高汤"], suggestion: "痛风或尿酸偏高时，优先换成鸡蛋、鸡胸肉或普通蔬菜。" },
+    { terms: ["咖啡", "茶"], suggestion: "把咖啡或浓茶换成温水、淡牛奶或无糖低刺激饮品。" },
+    { terms: ["生食", "生鱼", "生腌", "半熟蛋", "凉拌"], suggestion: "孕期或肠胃不适时，食材要做熟做透，避免生冷和半熟。" },
+  ];
   const seedRecipeInputs = [
     {
       id: "seed-xiang-001",
@@ -770,11 +869,14 @@
       targetPartner: 6700,
       riceEnergy: 650,
       customRecipes: getSeedRecipes(),
+      deletedRecipeIds: [],
+      pantryItems: [],
       plan: null,
       currentView: "home",
       activeTrip: "main",
       recipeFilter: "all",
       recipeSearch: "",
+      healthProfile: normalizeHealthProfile(),
       checks: {},
       syncCode: "",
     };
@@ -815,6 +917,72 @@
     return items.map(normalizeRecipe);
   }
 
+  function normalizeHealthProfile(input = {}) {
+    const notes = cleanText(input.notes);
+    const inferred = inferHealthTerms(notes);
+    const conditions = uniqueText([
+      ...normalizeTextList(input.conditions).map(normalizeHealthCondition).filter(Boolean),
+      ...inferred.conditions,
+    ]);
+    const goals = uniqueText(normalizeTextList(input.goals).map(normalizeHealthGoal).filter(Boolean));
+    const allergies = uniqueText(normalizeTextList(input.allergies));
+    const avoidIngredients = uniqueText([
+      ...normalizeTextList(input.avoidIngredients),
+      ...inferred.avoidIngredients,
+    ]);
+    const strictness = healthStrictnessValues.includes(input.strictness) ? input.strictness : "normal";
+
+    return {
+      conditions,
+      allergies,
+      avoidIngredients,
+      goals,
+      strictness,
+      notes,
+    };
+  }
+
+  function analyzeRecipeForHealth(recipe, inputProfile = {}) {
+    const profile = normalizeHealthProfile(inputProfile);
+    const text = getRecipeHealthText(recipe);
+    const reasons = [];
+    const positives = [];
+    const suggestions = [];
+    const matchedTerms = [];
+
+    findTermMatches(text, profile.allergies).forEach((term) => {
+      matchedTerms.push(term);
+      reasons.push(`含 ${term}，已列为过敏食材，最好避开。`);
+      suggestions.push(`去掉 ${term}，换成不过敏且同类的安全食材。`);
+    });
+
+    findTermMatches(text, profile.avoidIngredients).forEach((term) => {
+      matchedTerms.push(term);
+      reasons.push(`包含忌口食材 ${term}，不建议安排。`);
+      suggestions.push(`去掉 ${term}，换成健康档案允许的食材。`);
+    });
+
+    profile.conditions.forEach((condition) => applyHealthRule(recipe, text, condition, healthRules[condition], reasons, positives, matchedTerms, suggestions));
+    profile.goals.forEach((goal) => applyHealthRule(recipe, text, goal, healthGoalRules[goal], reasons, positives, matchedTerms, suggestions));
+
+    const uniqueReasons = uniqueText(reasons);
+    const uniquePositives = uniqueText(positives);
+    const uniqueSuggestions = uniqueText(suggestions);
+    const hasDirectAvoid = profile.allergies.some((term) => textIncludesTerm(text, term))
+      || profile.avoidIngredients.some((term) => textIncludesTerm(text, term))
+      || profile.conditions.some((condition) => hasAvoidRuleMatch(text, healthRules[condition]));
+    const level = hasDirectAvoid ? "avoid" : uniqueReasons.length ? "caution" : uniquePositives.length ? "good" : "neutral";
+
+    return {
+      level,
+      label: healthLevelLabel(level),
+      reasons: uniqueReasons,
+      positives: uniquePositives,
+      suggestions: uniqueSuggestions,
+      matchedTerms: uniqueText(matchedTerms),
+    };
+  }
+
   function getSeedRecipes() {
     return seedRecipeInputs.map((recipe) => normalizeRecipe({ ...recipe, source: "seed" }));
   }
@@ -825,37 +993,63 @@
 
     const mains = usable.filter((recipe) => recipe.types.includes("main"));
     const breakfasts = usable.filter((recipe) => recipe.types.includes("breakfast"));
-    const mainPool = mains.length > 0 ? mains : usable;
-    const breakfastPool = breakfasts.length > 0 ? breakfasts : mainPool;
+    const profile = normalizeHealthProfile(options.healthProfile);
+    const mainPool = getHealthAdjustedMealPool(mains.length > 0 ? mains : usable, profile);
+    const breakfastPool = getHealthAdjustedMealPool(breakfasts.length > 0 ? breakfasts : mainPool, profile);
     const seed = getWeekSeed(weekStart) + cleanNumber(options.offset, 0);
+    const lunchOffset = mainPool.length > 1 ? Math.max(1, Math.ceil(mainPool.length / 2)) : 0;
     const dinners = weekdays.map((_, index) => mainPool[(seed + index) % mainPool.length].id);
+    const lunches = weekdays.map((_, index) => {
+      const excluded = new Set([dinners[index]]);
+      if (index > 0) excluded.add(dinners[index - 1]);
+      return pickMealId(mainPool, seed + index + lunchOffset, excluded);
+    });
 
     return weekdays.map((day, index) => ({
       day,
       breakfast: breakfastPool[(seed + index) % breakfastPool.length].id,
-      lunch: index === 0 ? dinners[6] : dinners[index - 1],
+      lunch: lunches[index],
       dinner: dinners[index],
     }));
   }
 
-  function buildShoppingGroups(plan, recipes, servings = 2, topUpDay = "周三") {
+  function pickMealId(pool, startIndex, excludedIds = new Set()) {
+    if (!Array.isArray(pool) || !pool.length) return "";
+    for (let offset = 0; offset < pool.length; offset += 1) {
+      const recipe = pool[(startIndex + offset) % pool.length];
+      if (!excludedIds.has(recipe.id)) return recipe.id;
+    }
+    return pool[startIndex % pool.length].id;
+  }
+
+  function buildShoppingGroups(plan, recipes, servings = 2, topUpDay = "周三", pantryItems = []) {
     const groups = { main: [], topUp: [] };
     if (!Array.isArray(plan) || !Array.isArray(recipes)) return groups;
 
     const byId = new Map(recipes.map((recipe) => [recipe.id, recipe]));
-    const topUpIndex = Math.max(1, weekdays.indexOf(topUpDay));
+    const topUpIndex = getTopUpIndex(topUpDay);
+    const pantryNames = normalizePantryItems(pantryItems);
     const buckets = { main: new Map(), topUp: new Map() };
 
     plan.forEach((dayPlan, dayIndex) => {
-      const trip = dayIndex > topUpIndex ? "topUp" : "main";
-      addMealIngredients(buckets[trip], byId.get(dayPlan.breakfast), servings);
-      addMealIngredients(buckets[trip], byId.get(dayPlan.dinner), servings * 2);
-      if (dayIndex === 0) addMealIngredients(buckets[trip], byId.get(dayPlan.lunch), servings);
+      const trip = getShoppingTripForDay(dayIndex, topUpIndex);
+      addMealIngredients(buckets[trip], byId.get(dayPlan.breakfast), servings, pantryNames);
+      addMealIngredients(buckets[trip], byId.get(dayPlan.lunch), servings, pantryNames);
+      addMealIngredients(buckets[trip], byId.get(dayPlan.dinner), servings, pantryNames);
     });
 
     groups.main = sortShoppingItems([...buckets.main.values()]);
     groups.topUp = sortShoppingItems([...buckets.topUp.values()]);
     return groups;
+  }
+
+  function getTopUpIndex(topUpDay) {
+    const index = weekdays.indexOf(topUpDay);
+    return index >= 0 ? index : weekdays.indexOf("周三");
+  }
+
+  function getShoppingTripForDay(dayIndex, topUpIndex) {
+    return dayIndex > topUpIndex ? "topUp" : "main";
   }
 
   function encodeSyncState(state) {
@@ -868,7 +1062,10 @@
       targetMe: state.targetMe,
       targetPartner: state.targetPartner,
       riceEnergy: state.riceEnergy,
+      healthProfile: normalizeHealthProfile(state.healthProfile),
       customRecipes: state.customRecipes,
+      deletedRecipeIds: state.deletedRecipeIds,
+      pantryItems: state.pantryItems,
       plan: state.plan,
       checks: state.checks,
       savedAt: new Date().toISOString(),
@@ -906,6 +1103,199 @@
         .filter(Boolean);
     }
     return [];
+  }
+
+  function normalizeHealthCondition(value) {
+    const text = cleanText(value);
+    if (!text) return "";
+    if (/高血压|血压高/.test(text)) return "高血压";
+    if (/糖尿病|控糖|血糖/.test(text)) return "控糖";
+    if (/痛风|尿酸/.test(text)) return "痛风/尿酸";
+    if (/肾病|肾功能|肾脏|慢性肾/.test(text)) return "肾病";
+    if (/高血脂|脂肪肝|血脂|胆固醇|甘油三酯/.test(text)) return "高血脂/脂肪肝";
+    if (/胃酸反流|反酸|烧心|反流/.test(text)) return "胃酸反流";
+    if (/便秘|排便/.test(text)) return "便秘";
+    if (/贫血|缺铁/.test(text)) return "贫血";
+    if (/孕期|怀孕|孕妇|妊娠/.test(text)) return "孕期慎食";
+    if (/胃|肠胃|胃炎/.test(text)) return "胃不舒服";
+    if (/减脂|减肥|减重|体重/.test(text)) return "减脂";
+    if (/增肌|健身|力量训练/.test(text)) return "增肌";
+    return healthConditionOptions.includes(text) ? text : "";
+  }
+
+  function normalizeHealthGoal(value) {
+    const text = cleanText(value);
+    if (!text) return "";
+    if (/低盐|少盐|控盐/.test(text)) return "低盐";
+    if (/低糖|少糖|控糖/.test(text)) return "低糖";
+    if (/低脂|少油|少脂/.test(text)) return "低脂";
+    if (/控油|少油/.test(text)) return "控油";
+    if (/高蛋白|蛋白/.test(text)) return "高蛋白";
+    if (/高纤维|纤维|膳食纤维/.test(text)) return "高纤维";
+    if (/补铁|铁/.test(text)) return "补铁";
+    if (/少辣|不辣|控辣/.test(text)) return "少辣";
+    if (/少刺激|温和|不刺激/.test(text)) return "少刺激";
+    if (/清淡/.test(text)) return "清淡";
+    return healthGoalOptions.includes(text) ? text : "";
+  }
+
+  function inferHealthTerms(notes) {
+    const conditions = [];
+    const avoidIngredients = [];
+    const text = cleanText(notes);
+    if (!text) return { conditions, avoidIngredients };
+
+    healthConditionOptions.forEach((condition) => {
+      const matched = normalizeHealthCondition(condition);
+      if (matched && textIncludesTerm(text, matched)) conditions.push(matched);
+    });
+    ["高血压", "血压高", "糖尿病", "血糖", "控糖", "痛风", "尿酸", "肾病", "肾功能", "高血脂", "脂肪肝", "胃酸反流", "反酸", "烧心", "便秘", "贫血", "缺铁", "孕期", "怀孕", "胃", "肠胃", "减脂", "减肥", "增肌"].forEach((term) => {
+      const matched = normalizeHealthCondition(term);
+      if (matched && textIncludesTerm(text, term)) conditions.push(matched);
+    });
+    ["海鲜", "内脏", "动物内脏", "啤酒", "花生", "虾仁", "虾", "辣椒", "咖啡", "生食", "生鱼", "生腌", "半熟蛋"].forEach((term) => {
+      if (textIncludesTerm(text, term) && /(少吃|不吃|避免|忌口|不能吃|别吃|限制)/.test(text)) avoidIngredients.push(term);
+    });
+
+    const inferredConditions = uniqueText(conditions);
+    return {
+      conditions: inferredConditions.includes("胃酸反流")
+        ? inferredConditions.filter((condition) => condition !== "胃不舒服")
+        : inferredConditions,
+      avoidIngredients: uniqueText(avoidIngredients),
+    };
+  }
+
+  function getRecipeHealthText(recipe) {
+    if (!recipe) return "";
+    return [
+      recipe.name,
+      ...(Array.isArray(recipe.tags) ? recipe.tags : []),
+      ...(Array.isArray(recipe.steps) ? recipe.steps : []),
+      ...(Array.isArray(recipe.ingredients) ? recipe.ingredients.map((ingredient) => ingredient.name) : []),
+    ].join(" ");
+  }
+
+  function applyHealthRule(recipe, text, label, rule, reasons, positives, matchedTerms, suggestions) {
+    if (!rule) return;
+    const target = recipe || {};
+    const avoidMatches = findTermMatches(text, rule.avoid || []);
+    const cautionMatches = findTermMatches(text, rule.caution || []);
+    const preferMatches = findTermMatches(text, rule.prefer || []);
+
+    if (avoidMatches.length) {
+      matchedTerms.push(...avoidMatches);
+      reasons.push(`${label}需避开：${avoidMatches.join("、")}。${rule.reason}`);
+      addReplacementSuggestions(avoidMatches, suggestions);
+    }
+    if (cautionMatches.length) {
+      matchedTerms.push(...cautionMatches);
+      reasons.push(`${label}需注意：${cautionMatches.join("、")}。${rule.reason}`);
+      addReplacementSuggestions(cautionMatches, suggestions);
+    }
+    if (rule.maxEnergyKj && cleanNumber(target.energyKj, 0) > rule.maxEnergyKj) {
+      reasons.push(`${label}需注意：这道菜约 ${Math.round(target.energyKj)} kJ/人，单餐热量偏高。`);
+      suggestions.push("控制份量，减少油脂和精制主食，搭配更多蔬菜。");
+    }
+    if (preferMatches.length) {
+      positives.push(`${label}较匹配：${preferMatches.join("、")}。`);
+    }
+    if (rule.minProtein && cleanNumber(target.protein, 0) >= rule.minProtein) {
+      positives.push(`${label}较匹配：蛋白质约 ${Math.round(target.protein)} g/人。`);
+    }
+  }
+
+  function addReplacementSuggestions(terms, suggestions) {
+    replacementRules.forEach((rule) => {
+      if (terms.some((term) => rule.terms.some((candidate) => textIncludesTerm(term, candidate) || textIncludesTerm(candidate, term)))) {
+        suggestions.push(rule.suggestion);
+      }
+    });
+  }
+
+  function getHealthAdjustedMealPool(recipes, profile) {
+    if (!Array.isArray(recipes) || !recipes.length || !isHealthProfileActive(profile)) return recipes;
+    const scored = recipes.map((recipe, index) => ({
+      recipe,
+      index,
+      analysis: analyzeRecipeForHealth(recipe, profile),
+    }));
+    const nonAvoid = scored.filter((item) => item.analysis.level !== "avoid");
+    const lowRisk = nonAvoid.filter((item) => item.analysis.level !== "caution");
+    const good = scored.filter((item) => item.analysis.level === "good");
+    const source = profile.strictness === "notice"
+      ? scored
+      : profile.strictness === "light"
+        ? scored
+        : profile.strictness === "strict" && good.length
+          ? good
+          : profile.strictness === "strict" && lowRisk.length
+            ? lowRisk
+            : profile.strictness === "careful" && lowRisk.length
+              ? lowRisk
+              : nonAvoid.length
+                ? nonAvoid
+                : scored;
+    if (profile.strictness === "notice") {
+      return source.map((item) => item.recipe);
+    }
+    return source
+      .sort((left, right) => healthLevelRank(left.analysis.level) - healthLevelRank(right.analysis.level) || left.index - right.index)
+      .map((item) => item.recipe);
+  }
+
+  function isHealthProfileActive(profile) {
+    const normalized = normalizeHealthProfile(profile);
+    return Boolean(
+      normalized.conditions.length
+        || normalized.allergies.length
+        || normalized.avoidIngredients.length
+        || normalized.goals.length
+        || normalized.notes,
+    );
+  }
+
+  function healthLevelRank(level) {
+    return { good: 0, neutral: 1, caution: 2, avoid: 3 }[level] ?? 1;
+  }
+
+  function healthLevelLabel(level) {
+    return { good: "适合", neutral: "普通", caution: "需注意", avoid: "不建议" }[level] || "普通";
+  }
+
+  function hasAvoidRuleMatch(text, rule) {
+    return Boolean(rule && findTermMatches(text, rule.avoid || []).length);
+  }
+
+  function findTermMatches(text, terms) {
+    return uniqueText((terms || []).filter((term) => textIncludesTerm(text, term)));
+  }
+
+  function textIncludesTerm(text, term) {
+    const source = cleanText(text).toLowerCase();
+    const needle = cleanText(term).toLowerCase();
+    return Boolean(needle && source.includes(needle));
+  }
+
+  function uniqueText(values) {
+    return [...new Set((values || []).map(cleanText).filter(Boolean))];
+  }
+
+  function normalizePantryItems(value) {
+    return uniqueText(normalizeTextList(value));
+  }
+
+  function normalizePantryName(value) {
+    return cleanText(value).toLowerCase();
+  }
+
+  function isKnownPantryIngredient(name, pantryItems) {
+    const target = normalizePantryName(name);
+    if (!target) return false;
+    return normalizePantryItems(pantryItems).some((item) => {
+      const pantryName = normalizePantryName(item);
+      return target === pantryName || target.includes(pantryName) || pantryName.includes(target);
+    });
   }
 
   function normalizeIngredients(value) {
@@ -973,10 +1363,10 @@
     return Math.floor((date - start) / 86400000 / 7);
   }
 
-  function addMealIngredients(bucket, recipe, multiplier) {
+  function addMealIngredients(bucket, recipe, multiplier, pantryItems = []) {
     if (!recipe) return;
     recipe.ingredients.forEach((ingredient) => {
-      if (ingredient.pantry) return;
+      if (ingredient.pantry || isKnownPantryIngredient(ingredient.name, pantryItems)) return;
       const key = `${ingredient.store}|${ingredient.name}|${ingredient.unit}`;
       const existing = bucket.get(key) || {
         id: hashText(key),
@@ -1014,10 +1404,17 @@
   function normalizeState(saved) {
     const defaults = createInitialState();
     const viewList = ["home", "shopping", "recipes", "settings"];
+    const deletedRecipeIds = normalizeTextList(saved.deletedRecipeIds);
+    const deletedIds = new Set(deletedRecipeIds);
+    const pantryItems = normalizePantryItems(saved.pantryItems);
     const savedRecipes = Array.isArray(saved.customRecipes)
       ? saved.customRecipes.map(normalizeRecipe)
       : [];
-    const customRecipes = upsertRecipes(getSeedRecipes(), savedRecipes);
+    const customRecipes = upsertRecipes(getSeedRecipes(), savedRecipes)
+      .filter((recipe) => !deletedIds.has(recipe.id));
+    const healthProfile = normalizeHealthProfile(saved.healthProfile);
+    const recipeFilters = ["all", "breakfast", "main", "healthGood", "healthCaution", "healthAvoid"];
+    const recipeFilter = recipeFilters.includes(saved.recipeFilter) ? saved.recipeFilter : "all";
 
     return {
       ...defaults,
@@ -1026,11 +1423,14 @@
       targetMe: cleanNumber(saved.targetMe, defaults.targetMe),
       targetPartner: cleanNumber(saved.targetPartner, defaults.targetPartner),
       riceEnergy: cleanNumber(saved.riceEnergy, defaults.riceEnergy),
+      healthProfile,
       customRecipes,
+      deletedRecipeIds,
+      pantryItems,
       plan: isPlanUsable(saved.plan, customRecipes) ? saved.plan : null,
       currentView: viewList.includes(saved.currentView) ? saved.currentView : defaults.currentView,
       activeTrip: saved.activeTrip === "topUp" ? "topUp" : "main",
-      recipeFilter: ["all", "breakfast", "main"].includes(saved.recipeFilter) ? saved.recipeFilter : "all",
+      recipeFilter: isHealthProfileActive(healthProfile) ? recipeFilter : ["healthGood", "healthCaution", "healthAvoid"].includes(recipeFilter) ? "all" : recipeFilter,
       recipeSearch: cleanText(saved.recipeSearch),
       checks: saved.checks && typeof saved.checks === "object" ? saved.checks : {},
       syncCode: cleanText(saved.syncCode),
@@ -1041,6 +1441,28 @@
     if (!Array.isArray(plan) || plan.length !== 7) return false;
     const ids = new Set(recipes.map((recipe) => recipe.id));
     return plan.every((day) => day.breakfast && day.lunch && day.dinner && ids.has(day.breakfast) && ids.has(day.lunch) && ids.has(day.dinner));
+  }
+
+  function deleteRecipeFromState(state, id) {
+    const recipeId = cleanText(id);
+    if (!recipeId) return state;
+
+    const currentRecipes = Array.isArray(state.customRecipes) ? state.customRecipes : [];
+    const customRecipes = currentRecipes.filter((recipe) => recipe.id !== recipeId);
+    const deletedRecipeIds = [...new Set([...normalizeTextList(state.deletedRecipeIds), recipeId])];
+    const plan = isPlanUsable(state.plan, customRecipes)
+      ? state.plan
+      : state.plan && customRecipes.length
+        ? generateWeekPlan(customRecipes, state.weekStart, { healthProfile: state.healthProfile })
+        : null;
+
+    return {
+      ...state,
+      customRecipes,
+      deletedRecipeIds,
+      plan,
+      checks: {},
+    };
   }
 
   function loadState() {
@@ -1078,11 +1500,17 @@
       elements.riceEnergy.value = state.riceEnergy;
       elements.recipeSearch.value = state.recipeSearch;
       elements.syncCode.value = state.syncCode;
+      elements.healthAllergies.value = state.healthProfile.allergies.join(", ");
+      elements.healthAvoidIngredients.value = state.healthProfile.avoidIngredients.join(", ");
+      elements.healthNotes.value = state.healthProfile.notes;
+      elements.healthStrictness.value = state.healthProfile.strictness;
 
       elements.navButtons.forEach((button) => {
         button.classList.toggle("is-active", button.dataset.view === state.currentView);
       });
 
+      renderHealthProfile();
+      renderPantryItems();
       renderToday();
       renderMetrics();
       renderPlan();
@@ -1091,6 +1519,34 @@
       renderFilters();
       renderRecipes();
       renderSync();
+    }
+
+    function renderHealthProfile() {
+      const profile = normalizeHealthProfile(state.healthProfile);
+      state.healthProfile = profile;
+      const active = isHealthProfileActive(profile);
+      elements.healthConditionInputs.forEach((input) => {
+        input.checked = profile.conditions.includes(input.value);
+      });
+      elements.healthGoalInputs.forEach((input) => {
+        input.checked = profile.goals.includes(input.value);
+      });
+
+      if (!active) {
+        elements.healthSummary.textContent = "未设置健康档案，菜谱和周计划按默认规则生成。";
+        elements.healthSummary.dataset.level = "neutral";
+        return;
+      }
+
+      const parts = [
+        profile.conditions.length ? `健康问题：${profile.conditions.join("、")}` : "",
+        profile.goals.length ? `目标：${profile.goals.join("、")}` : "",
+        profile.allergies.length ? `过敏：${profile.allergies.join("、")}` : "",
+        profile.avoidIngredients.length ? `忌口：${profile.avoidIngredients.join("、")}` : "",
+        `强度：${getHealthStrictnessLabel(profile.strictness)}`,
+      ].filter(Boolean);
+      elements.healthSummary.textContent = parts.join("；") || "已启用补充说明，排餐时会参考。";
+      elements.healthSummary.dataset.level = "good";
     }
 
     function renderToday() {
@@ -1108,19 +1564,19 @@
       const dateText = formatMonthDay(addDays(weekStart, todayIndex));
       elements.todaySummary.textContent = `${weekdays[todayIndex]} ${dateText} · 约 ${Math.round(total)} kJ/人`;
       elements.todayPanel.innerHTML = mealSlots
-        .map(([slot, label]) => renderMealCard(labelForSlot(slot, label, todayIndex), getRecipe(dayPlan[slot]), todayIndex, slot))
+        .map(([slot, label]) => renderMealCard(labelForSlot(slot, label, todayIndex), getRecipe(dayPlan[slot]), todayIndex, slot, state.healthProfile))
         .join("");
     }
 
     function renderMetrics() {
       const recipes = getRecipes();
-      const shopping = buildShoppingGroups(state.plan, recipes, state.servings, state.topUpDay);
+      const shopping = buildShoppingGroups(state.plan, recipes, state.servings, state.topUpDay, state.pantryItems);
       const items = [...shopping.main, ...shopping.topUp];
       const checkedCount = items.filter((item) => state.checks[itemKey(item)]).length;
       const checkedRate = items.length ? Math.round((checkedCount / items.length) * 100) : 0;
 
       elements.recipeMetric.textContent = `${recipes.length} 道`;
-      elements.customMetric.textContent = recipes.length ? "全部为你手动添加或导入的菜谱" : "当前为空";
+      elements.customMetric.textContent = getHealthMetricText(recipes, state.healthProfile);
       elements.calorieMetric.textContent = isPlanUsable(state.plan, recipes) ? `${Math.round(getAverageDailyEnergy(state.plan, getRecipe, state.riceEnergy))} kJ` : "0 kJ";
       elements.calorieSummary.textContent = "每人每天粗估，含午/晚餐米饭";
       elements.tripSummary.textContent = `${state.mainDay}大采购，${state.topUpDay}补货`;
@@ -1147,10 +1603,13 @@
               ${mealSlots
                 .map(([slot, label]) => {
                   const recipe = getRecipe(day[slot]);
+                  const analysis = isHealthProfileActive(state.healthProfile) ? analyzeRecipeForHealth(recipe, state.healthProfile) : null;
+                  const labelSuffix = analysis && analysis.level !== "neutral" ? ` · ${analysis.label}` : "";
+                  const healthClass = analysis ? ` health-${analysis.level}` : "";
                   return `
                     <div class="plan-row">
                       <span>${label}</span>
-                      <button type="button" data-swap-day="${index}" data-swap-slot="${slot}">${escapeHtml(recipe?.name || "未安排")}</button>
+                      <button class="${healthClass.trim()}" type="button" data-swap-day="${index}" data-swap-slot="${slot}">${escapeHtml(`${recipe?.name || "未安排"}${labelSuffix}`)}</button>
                     </div>`;
                 })
                 .join("")}
@@ -1169,9 +1628,23 @@
         .join("");
     }
 
+    function renderPantryItems() {
+      const items = normalizePantryItems(state.pantryItems);
+      state.pantryItems = items;
+      elements.pantryList.innerHTML = items.length
+        ? items
+            .map((item) => `
+              <div class="pantry-item">
+                <span>${escapeHtml(item)}</span>
+                <button class="icon-btn danger" type="button" data-delete-pantry="${escapeAttr(item)}" aria-label="删除已有材料 ${escapeAttr(item)}">删除</button>
+              </div>`)
+            .join("")
+        : `<p class="pantry-empty">还没有添加已有材料。</p>`;
+    }
+
     function renderShopping() {
       const recipes = getRecipes();
-      const groups = buildShoppingGroups(state.plan, recipes, state.servings, state.topUpDay);
+      const groups = buildShoppingGroups(state.plan, recipes, state.servings, state.topUpDay, state.pantryItems);
       const items = groups[state.activeTrip] || [];
       if (!items.length) {
         elements.shoppingLists.innerHTML = emptyBlock("购物清单为空", "生成周计划后，这里会按大采购和补货自动拆分。");
@@ -1190,10 +1663,14 @@
               ${storeItems
                 .map((item) => {
                   const key = itemKey(item);
+                  const analysis = analyzeIngredientForHealth(item, state.healthProfile);
+                  const healthNote = isHealthProfileActive(state.healthProfile) && analysis.level !== "neutral"
+                    ? `<em class="shopping-health health-${analysis.level}">${escapeHtml(analysis.label)}</em>`
+                    : "";
                   return `
                     <label class="shopping-item">
                       <input type="checkbox" data-check="${escapeAttr(key)}" ${state.checks[key] ? "checked" : ""} />
-                      <span>${escapeHtml(item.name)}</span>
+                      <span>${escapeHtml(item.name)}${healthNote}</span>
                       <strong>${formatAmount(item.amount)} ${escapeHtml(item.unit)}</strong>
                     </label>`;
                 })
@@ -1209,6 +1686,9 @@
         ["breakfast", "早餐"],
         ["main", "中/晚餐"],
       ];
+      if (isHealthProfileActive(state.healthProfile)) {
+        filters.push(["healthGood", "适合我"], ["healthCaution", "需注意"], ["healthAvoid", "不建议"]);
+      }
       elements.recipeFilters.innerHTML = filters
         .map(([filter, label]) => `<button class="chip ${state.recipeFilter === filter ? "is-active" : ""}" type="button" data-filter="${filter}">${label}</button>`)
         .join("");
@@ -1217,7 +1697,7 @@
     function renderRecipes() {
       const recipes = getFilteredRecipes();
       if (!getRecipes().length) {
-        elements.recipeGrid.innerHTML = emptyBlock("菜谱库为空", "这个版本没有预置菜谱。你可以手动添加，或粘贴 AI 生成的 JSON 导入。");
+        elements.recipeGrid.innerHTML = emptyBlock("菜谱库为空", "你可以手动添加，或粘贴 AI 生成的 JSON 导入。");
         return;
       }
       if (!recipes.length) {
@@ -1226,26 +1706,30 @@
       }
 
       elements.recipeGrid.innerHTML = recipes
-        .map((recipe) => `
-          <article class="recipe-card">
-            <header>
-              <div>
-                <span class="tag-line">${recipe.types.map(typeLabel).join(" / ")}</span>
-                <h4>${escapeHtml(recipe.name)}</h4>
+        .map((recipe) => {
+          const analysis = isHealthProfileActive(state.healthProfile) ? analyzeRecipeForHealth(recipe, state.healthProfile) : null;
+          return `
+            <article class="recipe-card">
+              <header>
+                <div>
+                  <span class="tag-line">${recipe.types.map(typeLabel).join(" / ")}</span>
+                  <h4>${escapeHtml(recipe.name)}</h4>
+                </div>
+                <button class="icon-btn danger" type="button" aria-label="删除菜谱" data-delete-recipe="${escapeAttr(recipe.id)}">删除</button>
+              </header>
+              <p>${Math.round(recipe.energyKj)} kJ/人 · 蛋白质 ${Math.round(recipe.protein)} g</p>
+              ${analysis ? renderHealthResult(analysis) : ""}
+              <div class="tags">${recipe.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("") || "<span>未标标签</span>"}</div>
+              <div class="recipe-detail">
+                <strong>食材</strong>
+                <p>${recipe.ingredients.map((item) => item.name).join("、") || "未填写"}</p>
               </div>
-              ${recipe.source === "custom" ? `<button class="icon-btn danger" type="button" aria-label="删除菜谱" data-delete-recipe="${escapeAttr(recipe.id)}">删除</button>` : ""}
-            </header>
-            <p>${Math.round(recipe.energyKj)} kJ/人 · 蛋白质 ${Math.round(recipe.protein)} g</p>
-            <div class="tags">${recipe.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("") || "<span>未标标签</span>"}</div>
-            <div class="recipe-detail">
-              <strong>食材</strong>
-              <p>${recipe.ingredients.map((item) => item.name).join("、") || "未填写"}</p>
-            </div>
-            <div class="recipe-detail">
-              <strong>做法</strong>
-              <ol>${recipe.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("") || "<li>未填写</li>"}</ol>
-            </div>
-          </article>`)
+              <div class="recipe-detail">
+                <strong>做法</strong>
+                <ol>${recipe.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("") || "<li>未填写</li>"}</ol>
+              </div>
+            </article>`;
+        })
         .join("");
     }
 
@@ -1256,7 +1740,15 @@
     function getFilteredRecipes() {
       const query = state.recipeSearch.toLowerCase();
       return getRecipes().filter((recipe) => {
-        const matchesFilter = state.recipeFilter === "all" || recipe.types.includes(state.recipeFilter);
+        const analysis = isHealthProfileActive(state.healthProfile) ? analyzeRecipeForHealth(recipe, state.healthProfile) : null;
+        const matchesHealthFilter = state.recipeFilter === "healthGood"
+          ? analysis && ["good", "neutral"].includes(analysis.level)
+          : state.recipeFilter === "healthCaution"
+            ? analysis?.level === "caution"
+            : state.recipeFilter === "healthAvoid"
+              ? analysis?.level === "avoid"
+              : false;
+        const matchesFilter = state.recipeFilter === "all" || recipe.types.includes(state.recipeFilter) || matchesHealthFilter;
         const haystack = `${recipe.name} ${recipe.tags.join(" ")} ${recipe.ingredients.map((item) => item.name).join(" ")}`.toLowerCase();
         return matchesFilter && (!query || haystack.includes(query));
       });
@@ -1277,8 +1769,9 @@
           ingredients: elements.recipeIngredients.value,
           steps: elements.recipeSteps.value,
         });
+        state.deletedRecipeIds = state.deletedRecipeIds.filter((id) => id !== recipe.id);
         state.customRecipes = upsertRecipes(state.customRecipes, [recipe]);
-        state.plan = state.plan || generateWeekPlan(state.customRecipes, state.weekStart);
+        state.plan = state.plan || generateWeekPlan(state.customRecipes, state.weekStart, { healthProfile: state.healthProfile });
         elements.recipeForm.reset();
         elements.typeMain.checked = true;
         state.currentView = "recipes";
@@ -1292,8 +1785,10 @@
     function importRecipes() {
       try {
         const recipes = importRecipesFromJson(elements.aiImport.value);
+        const incomingIds = new Set(recipes.map((recipe) => recipe.id));
+        state.deletedRecipeIds = state.deletedRecipeIds.filter((id) => !incomingIds.has(id));
         state.customRecipes = upsertRecipes(state.customRecipes, recipes);
-        state.plan = generateWeekPlan(state.customRecipes, state.weekStart);
+        state.plan = generateWeekPlan(state.customRecipes, state.weekStart, { healthProfile: state.healthProfile });
         state.currentView = "recipes";
         showToast(`已导入 ${recipes.length} 道菜。`);
         saveAndRender();
@@ -1310,7 +1805,10 @@
     }
 
     function copyAiPrompt() {
-      const prompt = `请生成健康菜谱 JSON 数组。每道菜使用字段：name, types, energyKj, protein, tags, ingredients, steps。types 只能包含 breakfast 或 main。ingredients 每项包含 name, amount, unit, store, pantry。不要输出 Markdown，只输出 JSON。`;
+      const healthText = isHealthProfileActive(state.healthProfile)
+        ? `当前健康档案：${formatHealthProfile(state.healthProfile)}。生成菜谱时避开过敏和忌口食材，对需谨慎的食材给出替代方案，并在 tags 中加入低盐、低糖、低脂、高蛋白、清淡等真实匹配标签。`
+        : "";
+      const prompt = `请生成健康菜谱 JSON 数组。${healthText}每道菜使用字段：name, types, energyKj, protein, tags, ingredients, steps。types 只能包含 breakfast 或 main。ingredients 要完整列出主料、配菜、配料和调味材料；每项包含 name, amount, unit, store, pantry。需要采购的调味料不要标记 pantry；只有家里常备或无需采购的材料才设置 pantry:true 或 store:"已有"。不要输出 Markdown，只输出 JSON。`;
       elements.aiImport.value = prompt;
       copyText(prompt);
       showToast("AI 提示词已放入文本框，并尝试复制到剪贴板。");
@@ -1343,7 +1841,7 @@
         saveAndRender();
         return;
       }
-      state.plan = generateWeekPlan(recipes, state.weekStart, { offset: Date.now() % 1000 });
+      state.plan = generateWeekPlan(recipes, state.weekStart, { offset: Date.now() % 1000, healthProfile: state.healthProfile });
       state.checks = {};
       showToast("已生成一周计划。");
       saveAndRender();
@@ -1353,7 +1851,7 @@
       const recipes = getRecipes();
       const current = state.plan?.[dayIndex]?.[slot];
       const pool = recipes.filter((recipe) => slot === "breakfast" ? recipe.types.includes("breakfast") : recipe.types.includes("main"));
-      const usablePool = pool.length ? pool : recipes;
+      const usablePool = getHealthAdjustedMealPool(pool.length ? pool : recipes, state.healthProfile);
       if (!usablePool.length || !state.plan?.[dayIndex]) return;
       const currentIndex = usablePool.findIndex((recipe) => recipe.id === current);
       const next = usablePool[(currentIndex + 1 + usablePool.length) % usablePool.length];
@@ -1362,20 +1860,67 @@
       saveAndRender();
     }
 
+    function updateHealthProfile(options = {}) {
+      state.healthProfile = normalizeHealthProfile({
+        conditions: elements.healthConditionInputs.filter((input) => input.checked).map((input) => input.value),
+        goals: elements.healthGoalInputs.filter((input) => input.checked).map((input) => input.value),
+        allergies: elements.healthAllergies.value,
+        avoidIngredients: elements.healthAvoidIngredients.value,
+        notes: elements.healthNotes.value,
+        strictness: elements.healthStrictness.value,
+      });
+      if (options.regenerate && getRecipes().length) {
+        state.plan = generateWeekPlan(getRecipes(), state.weekStart, { offset: Date.now() % 1000, healthProfile: state.healthProfile });
+        state.checks = {};
+      }
+      saveAndRender();
+    }
+
     function deleteRecipe(id) {
-      state.customRecipes = state.customRecipes.filter((recipe) => recipe.id !== id);
-      if (!isPlanUsable(state.plan, state.customRecipes)) state.plan = null;
-      state.checks = {};
+      const recipe = state.customRecipes.find((item) => item.id === id);
+      if (!recipe) {
+        showToast("菜谱不存在。");
+        return;
+      }
+      state = deleteRecipeFromState(state, id);
       showToast("已删除菜谱。");
+      saveAndRender();
+    }
+
+    function addPantryItems(event) {
+      event.preventDefault();
+      const incoming = normalizePantryItems(elements.pantryItemName.value);
+      if (!incoming.length) {
+        showToast("请输入已有材料。");
+        return;
+      }
+      state.pantryItems = normalizePantryItems([...state.pantryItems, ...incoming]);
+      elements.pantryItemName.value = "";
+      state.checks = {};
+      showToast(`已添加 ${incoming.length} 项已有材料。`);
+      saveAndRender();
+    }
+
+    function deletePantryItem(item) {
+      const target = cleanText(item);
+      state.pantryItems = normalizePantryItems(state.pantryItems).filter((name) => name !== target);
+      state.checks = {};
+      showToast("已移除已有材料。");
       saveAndRender();
     }
 
     elements.mainDay.innerHTML = weekdays.map((day) => `<option value="${day}">${day}</option>`).join("");
     elements.topUpDay.innerHTML = weekdays.map((day) => `<option value="${day}">${day}</option>`).join("");
+    elements.healthConditions.innerHTML = healthConditionOptions
+      .map((condition) => `<label><input type="checkbox" value="${escapeAttr(condition)}" data-health-condition /> ${escapeHtml(condition)}</label>`)
+      .join("");
+    elements.healthGoals.innerHTML = healthGoalOptions
+      .map((goal) => `<label><input type="checkbox" value="${escapeAttr(goal)}" data-health-goal /> ${escapeHtml(goal)}</label>`)
+      .join("");
 
     elements.weekStart.addEventListener("change", () => {
       state.weekStart = elements.weekStart.value || getMondayIso(new Date());
-      state.plan = getRecipes().length ? generateWeekPlan(getRecipes(), state.weekStart) : null;
+      state.plan = getRecipes().length ? generateWeekPlan(getRecipes(), state.weekStart, { healthProfile: state.healthProfile }) : null;
       state.checks = {};
       saveAndRender();
     });
@@ -1400,11 +1945,20 @@
       state.riceEnergy = cleanNumber(elements.riceEnergy.value, state.riceEnergy);
       saveAndRender();
     });
+    elements.healthAllergies.addEventListener("change", () => updateHealthProfile());
+    elements.healthAvoidIngredients.addEventListener("change", () => updateHealthProfile());
+    elements.healthNotes.addEventListener("change", () => updateHealthProfile());
+    elements.healthStrictness.addEventListener("change", () => updateHealthProfile());
+    elements.applyHealthProfile.addEventListener("click", () => {
+      updateHealthProfile({ regenerate: true });
+      showToast("已按健康档案重排本周。");
+    });
     elements.recipeSearch.addEventListener("input", () => {
       state.recipeSearch = elements.recipeSearch.value;
       saveAndRender();
     });
     elements.recipeForm.addEventListener("submit", addRecipeFromForm);
+    elements.pantryForm.addEventListener("submit", addPantryItems);
     elements.importRecipes.addEventListener("click", importRecipes);
     elements.exportRecipes.addEventListener("click", exportRecipes);
     elements.copyAiPrompt.addEventListener("click", copyAiPrompt);
@@ -1420,6 +1974,7 @@
       const filter = event.target.closest("[data-filter]");
       const swap = event.target.closest("[data-swap-day]");
       const deleted = event.target.closest("[data-delete-recipe]");
+      const deletedPantry = event.target.closest("[data-delete-pantry]");
 
       if (nav) {
         state.currentView = nav.dataset.view;
@@ -1434,14 +1989,21 @@
         swapRecipe(Number(swap.dataset.swapDay), swap.dataset.swapSlot);
       } else if (deleted) {
         deleteRecipe(deleted.dataset.deleteRecipe);
+      } else if (deletedPantry) {
+        deletePantryItem(deletedPantry.dataset.deletePantry);
       }
     });
 
     document.addEventListener("change", (event) => {
       const checkbox = event.target.closest("[data-check]");
-      if (!checkbox) return;
-      state.checks[checkbox.dataset.check] = checkbox.checked;
-      saveAndRender();
+      const healthCondition = event.target.closest("[data-health-condition]");
+      const healthGoal = event.target.closest("[data-health-goal]");
+      if (checkbox) {
+        state.checks[checkbox.dataset.check] = checkbox.checked;
+        saveAndRender();
+      } else if (healthCondition || healthGoal) {
+        updateHealthProfile();
+      }
     });
 
     function showToast(message) {
@@ -1466,6 +2028,14 @@
       targetMe: document.querySelector("#targetMe"),
       targetPartner: document.querySelector("#targetPartner"),
       riceEnergy: document.querySelector("#riceEnergy"),
+      healthSummary: document.querySelector("#healthSummary"),
+      healthConditions: document.querySelector("#healthConditions"),
+      healthGoals: document.querySelector("#healthGoals"),
+      healthAllergies: document.querySelector("#healthAllergies"),
+      healthAvoidIngredients: document.querySelector("#healthAvoidIngredients"),
+      healthNotes: document.querySelector("#healthNotes"),
+      healthStrictness: document.querySelector("#healthStrictness"),
+      applyHealthProfile: document.querySelector("#applyHealthProfile"),
       recipeMetric: document.querySelector("#recipeMetric"),
       customMetric: document.querySelector("#customMetric"),
       calorieMetric: document.querySelector("#calorieMetric"),
@@ -1473,6 +2043,9 @@
       tripSummary: document.querySelector("#tripSummary"),
       checkedMetric: document.querySelector("#checkedMetric"),
       checkedSummary: document.querySelector("#checkedSummary"),
+      pantryForm: document.querySelector("#pantryForm"),
+      pantryItemName: document.querySelector("#pantryItemName"),
+      pantryList: document.querySelector("#pantryList"),
       planGrid: document.querySelector("#planGrid"),
       tripTabs: document.querySelector("#tripTabs"),
       shoppingLists: document.querySelector("#shoppingLists"),
@@ -1500,6 +2073,12 @@
       loadSyncCode: document.querySelector("#loadSyncCode"),
       generatePlan: document.querySelector("#generatePlan"),
       toast: document.querySelector("#toast"),
+      get healthConditionInputs() {
+        return [...document.querySelectorAll("[data-health-condition]")];
+      },
+      get healthGoalInputs() {
+        return [...document.querySelectorAll("[data-health-goal]")];
+      },
     };
   }
 
@@ -1511,7 +2090,59 @@
       </div>`;
   }
 
-  function renderMealCard(label, recipe, dayIndex, slot) {
+  function renderHealthResult(analysis) {
+    if (!analysis) return "";
+    const notes = analysis.reasons.length ? analysis.reasons : analysis.positives;
+    const suggestions = analysis.suggestions || [];
+    return `
+      <div class="health-result health-${analysis.level}">
+        <span>${escapeHtml(analysis.label)}</span>
+        ${notes.length ? `<p>${escapeHtml(notes.slice(0, 2).join(" "))}</p>` : ""}
+        ${suggestions.length ? `<p class="health-suggestion">建议：${escapeHtml(suggestions.slice(0, 2).join(" "))}</p>` : ""}
+      </div>`;
+  }
+
+  function analyzeIngredientForHealth(item, healthProfile) {
+    return analyzeRecipeForHealth({
+      name: item?.name || "",
+      types: ["main"],
+      energyKj: 0,
+      protein: 0,
+      tags: [],
+      ingredients: item ? [item] : [],
+      steps: [],
+    }, healthProfile);
+  }
+
+  function getHealthMetricText(recipes, healthProfile) {
+    if (!recipes.length) return "当前为空";
+    if (!isHealthProfileActive(healthProfile)) return "全部为你手动添加或导入的菜谱";
+    const stats = recipes.reduce((result, recipe) => {
+      const level = analyzeRecipeForHealth(recipe, healthProfile).level;
+      result[level] = (result[level] || 0) + 1;
+      return result;
+    }, {});
+    return `适合 ${cleanNumber(stats.good) + cleanNumber(stats.neutral)} 道，需注意 ${cleanNumber(stats.caution)} 道，不建议 ${cleanNumber(stats.avoid)} 道`;
+  }
+
+  function formatHealthProfile(profile) {
+    const normalized = normalizeHealthProfile(profile);
+    if (!isHealthProfileActive(normalized)) return "未设置";
+    return [
+      normalized.conditions.length ? `健康问题：${normalized.conditions.join("、")}` : "",
+      normalized.goals.length ? `饮食目标：${normalized.goals.join("、")}` : "",
+      normalized.allergies.length ? `过敏食材：${normalized.allergies.join("、")}` : "",
+      normalized.avoidIngredients.length ? `忌口食材：${normalized.avoidIngredients.join("、")}` : "",
+      `执行强度：${getHealthStrictnessLabel(normalized.strictness)}`,
+      normalized.notes ? `补充说明：${normalized.notes}` : "",
+    ].filter(Boolean).join("；");
+  }
+
+  function getHealthStrictnessLabel(strictness) {
+    return healthStrictnessLabels[strictness] || healthStrictnessLabels.normal;
+  }
+
+  function renderMealCard(label, recipe, dayIndex, slot, healthProfile) {
     if (!recipe) {
       return `
         <article class="meal-card">
@@ -1519,6 +2150,7 @@
           <div class="meal-body"><p>这个餐位没有可用菜谱。</p></div>
         </article>`;
     }
+    const analysis = isHealthProfileActive(healthProfile) ? analyzeRecipeForHealth(recipe, healthProfile) : null;
     return `
       <article class="meal-card">
         <header>
@@ -1528,6 +2160,7 @@
           </div>
           <strong>${Math.round(recipe.energyKj)} kJ</strong>
         </header>
+        ${analysis ? renderHealthResult(analysis) : ""}
         <div class="meal-body">
           <div>
             <b>食材</b>
@@ -1543,8 +2176,8 @@
   }
 
   function labelForSlot(slot, label, todayIndex) {
-    if (slot === "lunch") return todayIndex === 0 ? "午餐 · 备餐" : "午餐 · 昨晚带饭";
-    if (slot === "dinner") return "晚餐 · 做 4 份";
+    if (slot === "lunch") return "午餐 · 单独安排";
+    if (slot === "dinner") return "晚餐 · 单独安排";
     return label;
   }
 
@@ -1625,11 +2258,14 @@
     createInitialState,
     normalizeRecipe,
     importRecipesFromJson,
+    normalizeHealthProfile,
+    analyzeRecipeForHealth,
     getSeedRecipes,
     generateWeekPlan,
     buildShoppingGroups,
     encodeSyncState,
     decodeSyncState,
+    deleteRecipeFromState,
     initApp,
   };
 
